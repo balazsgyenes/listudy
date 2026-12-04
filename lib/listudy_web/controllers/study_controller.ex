@@ -253,7 +253,14 @@ defmodule ListudyWeb.StudyController do
   defp check_pgn(%{"lichess_study" => lichess_study}) when lichess_study != "" do
     case String.starts_with?(lichess_study, "https://lichess.org/study/") do
       true ->
-        url = lichess_study <> ".pgn"
+        # Use the API endpoint: lichess puts a Cloudflare browser challenge in
+        # front of the website's /study/<id>.pgn export, which blocks servers.
+        url =
+          String.replace_prefix(
+            lichess_study,
+            "https://lichess.org/study/",
+            "https://lichess.org/api/study/"
+          ) <> ".pgn"
 
         case HTTPoison.get(url) do
           {:ok, %HTTPoison.Response{status_code: 200, body: body}} ->
